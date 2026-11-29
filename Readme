@@ -1,0 +1,52 @@
+# Stored XSS into HTML Context with Nothing Encoded
+
+**Platform:** PortSwigger Web Security Academy
+**Level:** Apprentice
+**Vulnerability:** Stored Cross-Site Scripting (XSS)
+**Status:** Solved
+
+## Objective
+Submit a comment that calls `alert` when the blog post is viewed.
+
+## Walkthrough
+
+### 1. Test for HTML injection
+```html
+<h1>Hello</h1>
+```
+![HTML comment](screenshots/01-html-comment.png)
+
+### 2. Inspect the stored comment
+"Hello" rendered as a heading, and DevTools showed a real `<h1>` element in the comment section.
+
+![DOM inspection](screenshots/02-dom-inspection.png)
+
+### 3. Submit the script
+```html
+<script>alert(1)</script>
+```
+![Script comment](screenshots/03-script-comment.png)
+
+### 4. View the post
+The script ran when the blog post loaded, which solved the lab.
+
+![Alert popup](screenshots/04-alert.png)
+
+## Root Cause
+Comments are saved and later inserted into the page without output encoding.
+
+## Impact
+The script runs for every visitor who views the post, with no crafted link needed. On a real site, an attacker could act as those users, read their data or show fake login forms.
+
+## Remediation
+- Encode stored data on output, according to its context
+- Use a templating engine with auto-escaping
+- If HTML must be allowed, sanitize it with a trusted library
+- Add a Content Security Policy
+- Set `HttpOnly` on session cookies
+
+## Stored vs. Reflected
+Reflected XSS comes back in the response to one request. Stored XSS is saved by the server and served to later visitors.
+
+---
+*Performed in an intentionally vulnerable training lab. Only test systems you are authorized to test.*
